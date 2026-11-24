@@ -134,8 +134,22 @@ button:disabled {
 }
 
 .add-step {
-  align-self: flex-start;
+  display: flex;
+  gap: 0.5rem;
   margin: 1rem;
+}
+
+.kind,
+.status {
+  font-weight: normal;
+}
+
+.stale {
+  padding: 0 0.4rem;
+  border-radius: 3px;
+  background: var(--boolean);
+  color: var(--bg);
+  font-weight: normal;
 }
 
 .pane-header {
