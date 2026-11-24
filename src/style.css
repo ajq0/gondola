@@ -45,10 +45,15 @@ body {
 main {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
+  padding-bottom: 2rem;
 }
 
 header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -86,6 +91,78 @@ button:disabled {
 .empty {
   margin: auto;
   color: var(--muted);
+}
+
+.pane,
+.step {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+}
+
+.pane {
+  height: 45vh;
+}
+
+.step.active .pane-header {
+  color: var(--accent);
+}
+
+.step-output {
+  display: flex;
+  flex-direction: column;
+  height: 40vh;
+  border-top: 1px solid var(--line);
+}
+
+.code-preview {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  max-height: 8rem;
+  overflow: hidden;
+  font: 13px/1.4 ui-monospace, monospace;
+  color: var(--muted);
+  cursor: text;
+}
+
+.code-preview:hover {
+  color: var(--fg);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.add-step {
+  align-self: flex-start;
+  margin: 1rem;
+}
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2rem;
+  padding: 0.25rem 1rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pane-header .error {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: normal;
+}
+
+.pane-header button {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.editor-host {
+  height: 180px;
 }
 
 .navigator {

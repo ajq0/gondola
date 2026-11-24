@@ -23,8 +23,9 @@ import {
 
 type Props = {
   value: Json;
-  onEdit: (path: Path, value: Json) => void;
-  onDelete: (paths: Path[]) => void;
+  // Without these the navigator is read-only.
+  onEdit?: (path: Path, value: Json) => void;
+  onDelete?: (paths: Path[]) => void;
 };
 
 // One row is the cursor; any number of rows are selected. Keyboard commands
@@ -114,7 +115,7 @@ export function Navigator(props: Props) {
 
   const remove = () => {
     const paths = selectedPaths().filter((path) => path.length);
-    if (!paths.length) return;
+    if (!props.onDelete || !paths.length) return;
     const at = index();
     props.onDelete(paths);
     flush();
@@ -160,7 +161,7 @@ export function Navigator(props: Props) {
         break;
       case "Enter":
         if (isContainer(row.value)) setOpen(row.id, !expanded().has(row.id));
-        else setEditing(row.id);
+        else if (props.onEdit) setEditing(row.id);
         break;
       case "Delete":
       case "Backspace":
@@ -202,7 +203,10 @@ export function Navigator(props: Props) {
                 class={["row", { selected: selection().has(row().id), cursor: row().id === cursor() }]}
                 style={{ "padding-left": `${row().depth * 1.25 + 0.25}rem` }}
                 onClick={(e) => (e.ctrlKey || e.metaKey ? toggleSelected(row().id) : selectOnly(row().id))}
-                onDblClick={() => (isContainer(row().value) ? toggle() : setEditing(row().id))}
+                onDblClick={() => {
+                  if (isContainer(row().value)) toggle();
+                  else if (props.onEdit) setEditing(row().id);
+                }}
               >
                 <span class="toggle" onClick={toggle}>
                   <Show when={isContainer(row().value)}>
@@ -220,7 +224,7 @@ export function Navigator(props: Props) {
                   <Editor
                     value={row().value}
                     onCommit={(value) => {
-                      props.onEdit(row().path, value);
+                      props.onEdit!(row().path, value);
                       finishEdit();
                     }}
                     onCancel={finishEdit}

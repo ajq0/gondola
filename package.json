@@ -12,6 +12,7 @@
   "dependencies": {
     "@lucide/solid": "^1.78.0",
     "@solidjs/web": "^2.0.3",
+    "monaco-editor": "^0.57.0",
     "solid-js": "^2.0.3"
   },
   "devDependencies": {

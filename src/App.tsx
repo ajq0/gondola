@@ -1,8 +1,10 @@
 import Download from "@lucide/solid/icons/download";
 import FolderOpen from "@lucide/solid/icons/folder-open";
 import { createSignal, createStore, onSettled, Show, snapshot } from "solid-js";
+import { downloadJson } from "./download";
 import { compareForDelete, type Json, type Key, type Path } from "./json";
 import { Navigator } from "./Navigator";
+import { Workflow } from "./Workflow";
 
 export function App() {
   const [store, setStore] = createStore<{ name: string; doc: Json }>({ name: "", doc: null });
@@ -55,18 +57,10 @@ export function App() {
       }
     });
 
-  const download = () => {
-    const blob = new Blob([JSON.stringify(snapshot(store.doc), null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = store.name;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
 
   onSettled(() => {
     const onPaste = (e: ClipboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, .monaco-editor")) return;
       const text = e.clipboardData?.getData("text");
       if (text) load("pasted.json", text);
     };
@@ -104,15 +98,21 @@ export function App() {
             }}
           />
         </label>
-        <button disabled={!loads()} onClick={download}>
+        <button disabled={!loads()} onClick={() => downloadJson(store.name, snapshot(store.doc))}>
           <Download size={14} />
           Download
         </button>
         <span class="name">{store.name}</span>
         <span class="error">{error()}</span>
       </header>
-      <Show when={loads()} keyed fallback={<p class="empty">Open, drop or paste JSON.</p>}>
-        {(_load) => <Navigator value={store.doc} onEdit={edit} onDelete={remove} />}
+      <Show when={loads()} fallback={<p class="empty">Open, drop or paste JSON.</p>}>
+        <section class="pane">
+          <div class="pane-header">source</div>
+          <Show when={loads()} keyed>
+            {(_load) => <Navigator value={store.doc} onEdit={edit} onDelete={remove} />}
+          </Show>
+        </section>
+        <Workflow source={store.doc} />
       </Show>
     </main>
   );
