@@ -1,34 +1,51 @@
 {
-  "name": "gondola",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@aj/gondola",
+  "version": "1.0.0",
+  "description": "A local tool for browsing, editing and transforming JSON, and for chaining requests and transforms into workflows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajq0/gondola.git"
+  },
   "type": "module",
+  "bin": {
+    "gondola": "dist/server/start.js"
+  },
+  "files": [
+    "dist"
+  ],
   "packageManager": "pnpm@11.24.0",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "start": "vite build && node server/start.ts",
-    "check": "tsc --noEmit"
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && vite build && tsc -p server && node -e \"fs.copyFileSync('server/reflection.proto', 'dist/server/reflection.proto')\"",
+    "build:site": "node -e \"fs.rmSync('public', { recursive: true, force: true })\" && vite build --mode demo && vite build site",
+    "start": "pnpm build && node dist/server/start.js",
+    "check": "tsc --noEmit",
+    "prepack": "pnpm build"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
-    "@lucide/solid": "^1.78.0",
-    "@solidjs/web": "^2.0.3",
-    "monaco-editor": "^0.57.0",
     "protobufjs": "^7.6.6",
-    "solid-js": "^2.0.3",
     "ws": "^8.23.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@lucide/solid": "^1.78.0",
     "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.3",
     "@types/node": "^26.6.6",
     "@types/ws": "^8.18.2",
+    "monaco-editor": "^0.57.0",
+    "simple-icons": "^16.39.0",
+    "solid-js": "^2.0.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

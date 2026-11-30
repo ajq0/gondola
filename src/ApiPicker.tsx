@@ -1,21 +1,7 @@
 import ArrowLeft from "@lucide/solid/icons/arrow-left";
 import X from "@lucide/solid/icons/x";
 import { createSignal, For, onSettled, Show } from "solid-js";
-
-// One operation of an OpenAPI spec under Specs, see server/openapi.ts.
-type Operation = {
-  spec: string;
-  method: string;
-  path: string;
-  id?: string;
-  summary?: string;
-  url: string;
-  pathValues: Record<string, unknown>;
-  query: string[];
-  optionalQuery: string[];
-  headers: string[];
-  body?: unknown;
-};
+import type { Operation } from "../server/operations";
 
 const propertyName = (name: string) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : JSON.stringify(name));
 

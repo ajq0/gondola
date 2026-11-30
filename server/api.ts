@@ -4,11 +4,11 @@ import { dirname, extname, join } from "node:path";
 import WebSocket from "ws";
 import { callGrpc, type GrpcRequest, grpcDeclarations, reflect } from "./grpc.ts";
 import { downloadSpec, listOperations } from "./openapi.ts";
-import { dataDir } from "./data.ts";
+import { workspace } from "./config.ts";
 import { listSpecs, specName, specsRoot } from "./specs.ts";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
-// Workflows live in workflows/ in the data directory, see data.ts, one folder
+// Workflows live in workflows/ in the workspace, see config.ts, one folder
 // each, named by the workflow's id. tree.json holds the sidebar's tree of
 // folders and workflows with their names, see TreeNode. Each workflow's folder
 // holds:
@@ -18,7 +18,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 //   step2.js        a transform's or request's function body
 //   cache/          what a reload restores: step1.json a JSON step's document
 //                   with its edits, step3.json a request's last good run
-const root = join(dataDir, "workflows");
+const root = join(workspace, "workflows");
 // A step's name or a workflow's or folder's id.
 const validName = /^[\w-]+$/;
 // Folders and a file name of letters, digits, _, - and dots, not starting

@@ -10,14 +10,16 @@ try {
 } catch {}
 const [dark, setDark] = createSignal(picked ? picked === "dark" : system.matches);
 
-const apply = (next: boolean) => {
+// Shows one theme without keeping it, which the demo uses to follow the
+// landing page, see demo.ts.
+export const applyTheme = (next: boolean) => {
   setDark(next);
   document.documentElement.dataset.theme = next ? "dark" : "light";
   monaco.editor.setTheme(next ? "gondola-dark" : "gondola-light");
 };
-apply(dark());
+applyTheme(dark());
 system.addEventListener("change", () => {
-  if (!picked) apply(system.matches);
+  if (!picked) applyTheme(system.matches);
 });
 
 export { dark };
@@ -27,5 +29,5 @@ export const toggleTheme = () => {
   try {
     localStorage.setItem("gondola.theme", picked);
   } catch {}
-  apply(picked === "dark");
+  applyTheme(picked === "dark");
 };

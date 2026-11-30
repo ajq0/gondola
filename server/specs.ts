@@ -1,10 +1,10 @@
 import { readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
-import { dataDir } from "./data.ts";
+import { workspace } from "./config.ts";
 
 // Files every workflow can use: .proto files for gRPC calls and OpenAPI
 // specs for the request picker.
-export const specsRoot = join(dataDir, "specs");
+export const specsRoot = join(workspace, "specs");
 
 export async function listSpecs(): Promise<string[]> {
   const entries = await readdir(specsRoot, { recursive: true, withFileTypes: true }).catch(() => []);
