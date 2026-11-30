@@ -25,9 +25,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/setup@v3
         with:
-          version: 11
           runtime: node@latest
           cache: true
       - run: pnpm install --frozen-lockfile
