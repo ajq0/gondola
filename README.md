@@ -1,30 +1,30 @@
-# gondola
+# Gondola
+[Website](https://ajq0.github.io/gondola/)
 
-A local tool for browsing, editing and transforming JSON, and for chaining requests and
-transforms into workflows you can run or step through.
+API Client + Scripting/Transformations
 
+## Try or Install
 ```sh
-npm install -g @ajq0/gondola   # needs Node 22 or later
-gondola                        # serves the UI and the API on http://localhost:4663 and opens it
+npm install -g @ajq0/gondola
+gondola
+#or
+npx @ajq0/gondola
 ```
 
-The first start writes `config.json` with the defaults, and every start prints where it is:
-
+## Workspace
+The apps workspace is where yo want it, defaulting to:
+```json
+{ "workspace": "/home/you/gondola", "port": 4663 }
+```
+which is saved in:
 | Platform | Config file                                                                |
 | -------- | -------------------------------------------------------------------------- |
 | Linux    | `$XDG_CONFIG_HOME/gondola/config.json`, or `~/.config/gondola/config.json` |
 | macOS    | `~/Library/Application Support/gondola/config.json`                        |
 | Windows  | `%APPDATA%\gondola\config.json`                                            |
 
-```json
-{ "workspace": "/home/you/gondola", "port": 4663 }
-```
 
-`workspace` is the folder that holds `workflows/` and `specs/`, `~/gondola` by default. Only
-this machine can reach the port.
-
-To work on gondola itself:
-
+## Development
 ```sh
 pnpm install
 pnpm start   # builds into dist/, then runs dist/server/start.js as the gondola command does
@@ -33,10 +33,6 @@ pnpm check   # typecheck
 pnpm pack    # builds and packs what npm publish would upload
 pnpm build:site   # builds the landing page and its demo into public/, as GitHub Pages does
 ```
-
-Both use the same config as the `gondola` command, so they work on the same workspace and port.
-`pnpm dev` needs Node 22.18 or later, which runs the server's TypeScript directly. The build
-compiles it to JavaScript, because Node doesn't run TypeScript from `node_modules`.
 
 ## Request steps
 
