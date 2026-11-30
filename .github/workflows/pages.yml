@@ -24,16 +24,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout
-      - uses: pnpm/action-setup
-      - uses: actions/setup-node
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
-          node-version: 26
-          cache: pnpm
+          version: 11
+          runtime: node@latest
+          cache: true
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:site
-      - uses: actions/upload-pages-artifact
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: public
       - id: deployment
-        uses: actions/deploy-pages
+        uses: actions/deploy-pages@v5
