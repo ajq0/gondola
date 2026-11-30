@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin";
-import { api } from "./server/api";
+import { api } from "./server/api.ts";
 
 export default defineConfig({
   plugins: [

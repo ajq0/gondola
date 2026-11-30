@@ -6,10 +6,30 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 // request, so secret values never reach the browser.
 const secrets = new Proxy({}, { get: (_, name) => (typeof name === "string" ? `{{secrets.${name}}}` : undefined) });
 
-self.onmessage = async (e: MessageEvent<{ code: string; input: unknown; steps: unknown }>) => {
+// Step code gets no network. It's the same origin as the page, so it could
+// otherwise call /api/request and have secrets filled in, and code from an
+// import runs as soon as it's shown. A request step returns its request
+// instead, which the page sends.
+const network = ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "WebTransport", "Worker", "SharedWorker"];
+for (let scope = self; scope; scope = Object.getPrototypeOf(scope)) {
+  for (const name of [...network, "importScripts"]) delete (scope as any)[name];
+}
+
+// `body` is another name for `input`. `status` and `headers` are set when the
+// step above is a request.
+// `page` is the previous page's reply when a request with pages on runs again.
+type Message = {
+  code: string;
+  input: { body: unknown; status?: number; headers?: unknown };
+  steps: unknown;
+  page?: unknown;
+};
+
+self.onmessage = async (e: MessageEvent<Message>) => {
   try {
-    const run = new AsyncFunction("input", "steps", "secrets", e.data.code);
-    const result = await run(e.data.input, e.data.steps, secrets);
+    const { code, input, steps, page } = e.data;
+    const run = new AsyncFunction("input", "body", "status", "headers", "steps", "page", "secrets", code);
+    const result = await run(input.body, input.body, input.status, input.headers, steps, page, secrets);
     if (result === undefined) throw new Error("The transform returned undefined. Add a return statement.");
     self.postMessage({ value: JSON.parse(JSON.stringify(result)) });
   } catch (error) {

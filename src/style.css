@@ -1,34 +1,28 @@
 :root {
-  --bg: #fbfbfa;
-  --fg: #1f2328;
-  --muted: #6e7781;
-  --line: #d8dee4;
-  --selected: #dde8f7;
-  --accent: #0969da;
-  --key: #8250df;
-  --string: #0a7f3f;
-  --number: #0550ae;
-  --boolean: #bc4c00;
-  --null: #6e7781;
-  --error: #cf222e;
+  --canvas: light-dark(#eef0f2, #0e1013);
+  --bg: light-dark(#fbfbfa, #16181c);
+  --fg: light-dark(#1f2328, #e6e8eb);
+  --muted: light-dark(#6e7781, #8b949e);
+  --line: light-dark(#d8dee4, #2d333b);
+  --selected: light-dark(#dde8f7, #24344d);
+  --accent: light-dark(#0969da, #4493f8);
+  --key: light-dark(#8250df, #c4a5ff);
+  --string: light-dark(#0a7f3f, #7ee2a0);
+  --number: light-dark(#0550ae, #79c0ff);
+  --boolean: light-dark(#bc4c00, #ffa657);
+  --null: light-dark(#6e7781, #8b949e);
+  --error: light-dark(#cf222e, #ff7b72);
+  --mark: light-dark(#fff2a8, #6b5310);
   color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181c;
-    --fg: #e6e8eb;
-    --muted: #8b949e;
-    --line: #2d333b;
-    --selected: #24344d;
-    --accent: #4493f8;
-    --key: #c4a5ff;
-    --string: #7ee2a0;
-    --number: #79c0ff;
-    --boolean: #ffa657;
-    --null: #8b949e;
-    --error: #ff7b72;
-  }
+/* The header toggle picks one, see theme.ts. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -37,7 +31,7 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--canvas);
   color: var(--fg);
   font: 14px/1.4 system-ui, sans-serif;
 }
@@ -45,20 +39,23 @@ body {
 main {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  padding-bottom: 2rem;
+  height: 100vh;
 }
 
 header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  flex: none;
   background: var(--bg);
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+  margin-right: -0.4rem;
 }
 
 button,
@@ -75,68 +72,442 @@ button,
   cursor: pointer;
 }
 
+button.on {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: default;
-}
-
-.name {
-  color: var(--muted);
 }
 
 .error {
   color: var(--error);
 }
 
+header .theme {
+  margin-left: auto;
+}
+
 .empty {
-  margin: auto;
-  color: var(--muted);
-}
-
-.pane,
-.step {
-  display: flex;
-  flex-direction: column;
-  border-bottom: 1px solid var(--line);
-}
-
-.pane {
-  height: 45vh;
-}
-
-.step.active .pane-header {
-  color: var(--accent);
-}
-
-.step-output {
-  display: flex;
-  flex-direction: column;
-  height: 40vh;
-  border-top: 1px solid var(--line);
-}
-
-.code-preview {
   margin: 0;
-  padding: 0.5rem 1rem;
-  max-height: 8rem;
-  overflow: hidden;
-  font: 13px/1.4 ui-monospace, monospace;
+  padding: 1rem;
   color: var(--muted);
-  cursor: text;
 }
 
-.code-preview:hover {
+/* The sidebar on the left, the selected step's panel filling the rest.
+   Only the panels scroll inside, the page doesn't. */
+/* Workflow sets the columns: the list's width, the resize handle, the panel. */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  padding: 0.75rem;
+}
+
+
+.col-resizer,
+.row-resizer {
+  touch-action: none;
+}
+
+.col-resizer {
+  grid-column: 2;
+  grid-row: 1;
+  cursor: col-resize;
+}
+
+.row-resizer {
+  flex: none;
+  height: 0.75rem;
+  cursor: row-resize;
+}
+
+.col-resizer::after,
+.row-resizer::after {
+  content: "";
+  display: block;
+  border-radius: 1px;
+}
+
+.col-resizer::after {
+  width: 2px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.row-resizer::after {
+  height: 2px;
+  margin-top: calc(0.375rem - 1px);
+}
+
+.col-resizer:hover::after,
+.col-resizer:active::after,
+.row-resizer:hover::after,
+.row-resizer:active::after {
+  background: var(--accent);
+}
+
+.sidebar,
+.card {
+  min-height: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sidebar,
+.detail {
+  grid-row: 1;
+}
+
+.sidebar {
+  grid-column: 1;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0.25rem;
+}
+
+/* A folder, a workflow, or under the open workflow its steps, each indented
+   one level more. */
+.tree-row {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.tree-row.workflow:hover,
+.tree-row.folder:hover {
+  background: var(--canvas);
+}
+
+/* Folders only organise, so their names are quieter than workflows'. */
+.tree-row.folder .name {
+  color: var(--muted);
+}
+
+/* The workflow whose step is shown. */
+.tree-row.shown {
+  font-weight: 600;
+}
+
+.tree-row .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 0.5rem;
+  margin: -0.35rem 0 -0.35rem -0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: none;
+  text-align: left;
+}
+
+.tree-folder,
+.tree-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 1rem;
+}
+
+/* Shows on hover, over the end of the row. */
+.row-action {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  translate: 0 -50%;
+  display: none;
+  padding: 0.15rem 0.35rem;
+  border: none;
+  /* The row's own colour, hovered or selected, so it covers the summary
+     without showing as a box. */
+  background: inherit;
+  color: var(--muted);
+}
+
+.step-row:hover .row-action {
+  display: inline-flex;
+}
+
+/* A folder's or workflow's buttons, shown on hover. */
+.row-actions {
+  display: none;
+  flex: none;
+}
+
+.tree-row:hover .row-actions {
+  display: inline-flex;
+}
+
+.row-actions > button {
+  padding: 0.1rem 0.3rem;
+  border: none;
+  color: var(--muted);
+}
+
+.row-actions > button:hover {
   color: var(--fg);
+}
+
+/* Where a dragged folder or workflow would go: into a folder or the top
+   level, or a line above or below a row. */
+.tree-row.drop-into,
+.sidebar.drop {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+  background: var(--selected);
+}
+
+.tree-row.drop-before {
+  box-shadow: inset 0 2px var(--accent);
+}
+
+.tree-row.drop-after {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+/* Like a step's name in its panel: the text stays where the label had it. */
+.tree-rename {
+  flex: 1;
+  min-width: 0;
+  margin: -0.1rem 0 -0.1rem -0.3rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+
+.row-action:hover {
+  color: var(--fg);
+}
+
+.step-row {
+  flex: none;
+  position: relative;
+  display: flex;
+  border-radius: 4px;
+}
+
+.step-pick {
+  flex: 1;
+  min-width: 0;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: none;
+  font-size: 13px;
+  text-align: left;
+}
+
+.step-row:hover {
+  background: var(--canvas);
+}
+
+.step-row.active {
+  background: var(--selected);
+}
+
+.step-row .error {
+  display: inline-flex;
+}
+
+/* Each row draws its part of every lane, see lanes.ts. The gutter spans the
+   row's full height and the 1px gap below it, so a lane runs unbroken. */
+.lanes {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  align-self: stretch;
+  margin: -0.35rem 0 calc(-0.35rem - 1px);
+}
+
+.lane {
+  position: relative;
+  width: 4px;
+}
+
+.lane.on::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  width: 2px;
+  background: var(--line);
+}
+
+.lane.used::before {
+  left: 0;
+  width: 4px;
+  background: var(--muted);
+}
+
+.lane.first::before {
+  top: 4px;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+}
+
+.lane.last::before {
+  bottom: 5px;
+  border-bottom-left-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+
+.lane.related::before {
+  background: var(--accent);
+}
+
+.step-row .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A request's url scheme, next to its globe. */
+.scheme {
+  flex: none;
+  color: var(--muted);
+  font: 11px ui-monospace, monospace;
+}
+
+.summary {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 12px ui-monospace, monospace;
+}
+
+/* The command card on top, the result card filling the rest. Between code
+   steps' cards is the row resizer; a JSON step's cards get the same gap. */
+.detail {
+  grid-column: 3;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card + .card {
+  margin-top: 0.75rem;
+}
+
+.detail.hidden {
+  display: none;
+}
+
+.card.result {
+  flex: 1;
 }
 
 .spacer {
   flex: 1;
 }
 
+/* A slim + below a workflow's steps. */
 .add-step {
+  align-self: flex-start;
+  margin: 1px 0 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border: none;
+  color: var(--muted);
+}
+
+.add-step:hover {
+  background: var(--canvas);
+  color: var(--fg);
+}
+
+/* Placed by Popover under its button. */
+.popover {
+  position: fixed;
+  inset: auto;
+  max-width: 20rem;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  font-size: 13px;
+  font-weight: normal;
+  text-align: left;
+}
+
+/* Placed at the pointer by the sidebar. */
+.context-menu {
+  min-width: 11rem;
+}
+
+.context-menu p {
+  margin: 0.25rem 0.6rem 0.4rem;
+}
+
+.popover p {
+  margin: 0 0 0.6rem;
+}
+
+.popover-menu {
   display: flex;
+  flex-direction: column;
+  margin: -0.25rem;
+}
+
+.popover-menu button {
   gap: 0.5rem;
-  margin: 1rem;
+  padding: 0.3rem 0.6rem;
+  border: none;
+  text-align: left;
+}
+
+.popover-menu button:hover,
+.popover-menu button:focus-visible {
+  background: var(--canvas);
+  outline: none;
+}
+
+button.danger {
+  border-color: var(--error);
+  color: var(--error);
 }
 
 .kind,
@@ -157,26 +528,82 @@ button:disabled {
   align-items: center;
   gap: 0.75rem;
   min-height: 2rem;
-  padding: 0.25rem 1rem;
+  padding: 0.25rem 0.75rem;
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
 }
 
-.pane-header .error {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: normal;
+.step-name {
+  field-sizing: content;
+  min-width: 4ch;
+  margin-left: -0.3rem;
+  padding: 0.1rem 0.3rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
 }
 
-.pane-header button {
+.step-name:hover,
+.step-name:focus {
+  border-color: var(--line);
+  outline: none;
+}
+
+.step-name:invalid {
+  border-color: var(--error);
+}
+
+/* Above the output, which stays below it. */
+.step-error {
+  flex: none;
+  max-height: 10rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--error);
+  font: 12px/1.4 ui-monospace, monospace;
+  white-space: pre-wrap;
+}
+
+.pane-header button,
+.pane-header .button {
   font-size: 12px;
   font-weight: normal;
 }
 
+.code {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--code-height);
+  min-height: 80px;
+  border-top: 1px solid var(--line);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.presets button {
+  padding: 0 0.5rem;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.presets button:hover {
+  color: var(--fg);
+}
+
 .editor-host {
-  height: 180px;
+  flex: 1;
+  min-height: 0;
 }
 
 .navigator {
@@ -184,6 +611,55 @@ button:disabled {
   flex-direction: column;
   flex: 1;
   min-height: 0;
+}
+
+/* Above the rows while searching. */
+.search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.search-field {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font: 13px ui-monospace, monospace;
+}
+
+.search-field:focus {
+  border-color: var(--accent);
+}
+
+.search-count {
+  white-space: nowrap;
+}
+
+.search button {
+  padding: 0.1rem 0.3rem;
+  border: none;
+  color: var(--muted);
+}
+
+.search button:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+/* The part of a key or value the search found. */
+mark {
+  border-radius: 2px;
+  background: var(--mark);
+  color: inherit;
 }
 
 .tree {
@@ -291,4 +767,167 @@ footer {
 .keys {
   margin-left: auto;
   color: var(--muted);
+}
+
+/* A column, so a long list inside scrolls on its own and the dialog doesn't
+   scroll as well. Long names wrap rather than scroll sideways. */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog {
+  width: min(800px, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+dialog.wide {
+  width: min(1200px, calc(100vw - 2rem));
+}
+
+/* A spec being viewed: the navigator for YAML and JSON, its text for the
+   rest. */
+.spec-view {
+  display: flex;
+  flex-direction: column;
+  height: 75vh;
+  margin-top: 0.5rem;
+}
+
+.spec-text {
+  flex: 1;
+  margin: 0;
+  overflow: auto;
+  font: 12px ui-monospace, monospace;
+  overflow-wrap: normal;
+}
+
+.spec-open {
+  min-width: 0;
+  padding: 0.05rem 0.3rem;
+  margin-left: -0.3rem;
+  border: none;
+  text-align: left;
+}
+
+.spec-open:hover {
+  background: var(--selected);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  margin-top: 0.75rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dialog-header:first-child {
+  margin-top: 0;
+}
+
+.hint {
+  margin: 0.5rem 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dialog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.spec-files,
+.services,
+.services ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec-files li {
+  display: flex;
+  align-items: center;
+  padding: 0.15rem 0;
+}
+
+.services ul {
+  padding-left: 1.5rem;
+}
+
+.services .kind {
+  margin-left: 0.75rem;
+  color: var(--muted);
+  font: 12px system-ui, sans-serif;
+}
+
+.field.spec-name {
+  flex: 0 1 12rem;
+}
+
+.field {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: 13px ui-monospace, monospace;
+}
+
+.operations {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.operations button {
+  display: flex;
+  width: 100%;
+  gap: 0.75rem;
+  border: none;
+  text-align: left;
+}
+
+.operations button:hover {
+  background: var(--selected);
+}
+
+.operations .method {
+  flex: none;
+  width: 4.5rem;
+  color: var(--accent);
+  font: 12px ui-monospace, monospace;
+}
+
+.operations .path {
+  font-family: ui-monospace, monospace;
+}
+
+.operations .summary {
+  flex: none;
+  max-width: 40%;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 12px system-ui, sans-serif;
 }
