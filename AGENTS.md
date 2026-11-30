@@ -15,7 +15,7 @@ The landing page in `site/` is a small Solid page with its own Vite config. It f
 `src/demo.ts` answers `/api` in the browser from an in-memory workspace. When an endpoint in
 `server/api.ts` changes, change it there too. `server/operations.ts` reads no files, so both
 use it. The page posts its theme to the demo, which applies it with `applyTheme` from `src/theme.ts`.
-`.gitlab-ci.yml` publishes the page with GitLab Pages.
+`.github/workflows/pages.yml` publishes the page with GitHub Pages.
 
 ## Status
 

@@ -1,5 +1,5 @@
 {
-  "name": "@aj/gondola",
+  "name": "@ajq0/gondola",
   "version": "1.0.0",
   "description": "A local tool for browsing, editing and transforming JSON, and for chaining requests and transforms into workflows.",
   "license": "MIT",

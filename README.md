@@ -4,8 +4,8 @@ A local tool for browsing, editing and transforming JSON, and for chaining reque
 transforms into workflows you can run or step through.
 
 ```sh
-npm install -g @aj/gondola   # needs Node 22 or later
-gondola                      # serves the UI and the API on http://localhost:4663 and opens it
+npm install -g @ajq0/gondola   # needs Node 22 or later
+gondola                        # serves the UI and the API on http://localhost:4663 and opens it
 ```
 
 The first start writes `config.json` with the defaults, and every start prints where it is:
@@ -31,7 +31,7 @@ pnpm start   # builds into dist/, then runs dist/server/start.js as the gondola 
 pnpm dev     # the same with Vite, reloading as you change the code
 pnpm check   # typecheck
 pnpm pack    # builds and packs what npm publish would upload
-pnpm build:site   # builds the landing page and its demo into public/, as GitLab Pages does
+pnpm build:site   # builds the landing page and its demo into public/, as GitHub Pages does
 ```
 
 Both use the same config as the `gondola` command, so they work on the same workspace and port.

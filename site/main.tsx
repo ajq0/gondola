@@ -63,7 +63,7 @@ function Page() {
           gondola
         </span>
         <nav>
-          <Brand href="https://www.npmjs.com/package/@aj/gondola" icon={siNpm} />
+          <Brand href="https://www.npmjs.com/package/@ajq0/gondola" icon={siNpm} />
           <Brand href="https://github.com/ajq0/gondola" icon={siGithub} />
           <button
             class="icon-button"
@@ -82,8 +82,8 @@ function Page() {
       <main>
         <h1>My api client brings all the nerds to the yard</h1>
         <div class="commands">
-          <Command text="npx @aj/gondola" />
-          <Command text="npm i -g @aj/gondola && gondola" />
+          <Command text="npx @ajq0/gondola" />
+          <Command text="npm i -g @ajq0/gondola && gondola" />
           <span class="note">Node 22 or later</span>
         </div>
         <figure>

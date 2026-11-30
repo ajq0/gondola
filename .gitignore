@@ -1,5 +1,5 @@
 node_modules
-dist
-workflows
-specs
-public
+/dist
+/workflows
+/specs
+/public
